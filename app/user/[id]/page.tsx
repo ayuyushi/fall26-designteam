@@ -8,26 +8,14 @@ import Header from '@/components/header'
 
 type NotePageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ [key: string]: string }>;
 };
 
-const DEFAULT_PAGE_SIZE = 10;
-
-export default async function UserPage({ params, searchParams }: NotePageProps) {
-  const [
-    { id: userId },
-    resolvedSearchParams
-  ] = await Promise.all([
-    params,
-    searchParams
-  ]);
-
-  const currentPage = Number(resolvedSearchParams.page) || 1;
-  const pageSize = Number(resolvedSearchParams.pageSize) || DEFAULT_PAGE_SIZE;
+export default async function UserPage({ params }: NotePageProps) {
+  const { id: userId } = await params;
 
   const [
     { data: user, error: userError },
-    { data: notes, count, error: noteError }
+    { data: notes, error: noteError }
   ] = await Promise.all([
     getProfile(userId),
     getAuthorNotes(userId)
