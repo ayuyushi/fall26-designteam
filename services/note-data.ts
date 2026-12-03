@@ -55,6 +55,24 @@ export async function getNote(noteId: string) {
     return result;
 }
 
+export async function getAuthorNotes(userId: string) {
+    const supabase = await createClient();
+
+    let query = supabase
+        .from('note_specific')
+        .select('*')
+        .eq('is_public', true)
+        .eq('author_id', userId);
+
+    const result = await executeSupabaseQuery(
+      query,
+      'load public notes',
+      'Could not load author\'s notes. Please try again.'
+    );
+
+    return result;
+}
+
 export async function getPublicNotes(filters: Record<string, string> = {}, num: number = 20, offset: number = 0) {
     const supabase = await createClient();
 

@@ -37,6 +37,7 @@ export default async function NotePage({ params }: NotePageProps) {
       <Header visibility='auth' current='/notes'/>
       <section className="site-content note-detail-content">
         <Link className="note-back-link" href="/notes">← Back to notes</Link>
+        <Link className="note-back-link" href={`/user/${note.author_id}`}>View Author Profile</Link>
         <NoteCard note={note} />
         <div className="file-workspace">
           <FileList files={files ?? []} />

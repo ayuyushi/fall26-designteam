@@ -6,7 +6,7 @@ import type Note from '@/types/note';
 
 export default function PreviewNoteCard({ note }: { note: Note }) {
   const pathname = usePathname();
-  const link = pathname.includes('favorites') ? `/notes//${note.id}` : `${pathname}//${note.id}`;
+  const link = pathname.includes('library') ? `/dashboard/library/${note.id}` : `/notes/${note.id}`;
 
   return (
   <section className="note-list-card">
