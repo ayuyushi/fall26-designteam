@@ -1,6 +1,31 @@
-import { login, magicLinkLogin } from './actions'
-import SignUpForm from './SignUpForm'
-import Link from 'next/link'
+import { login, signup, magicLinkLogin } from './actions'
+import Header from '@/components/header'
+
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "ChompIn | Login Page"
+};
+
+
+function SignUpForm() {
+  return (
+    <section className="auth-card signup-card" aria-labelledby="signup-title">
+      <h2 id="signup-title">Sign Up</h2>
+      <form>
+        <div className="auth-field">
+          <label htmlFor="signup-email">UF Email</label>
+          <input id="signup-email" name="email" type="email" autoComplete="email" pattern=".+@ufl\.edu" title="Please use your UF email address (@ufl.edu) to sign up" required />
+        </div>
+        <div className="auth-field">
+          <label htmlFor="signup-password">Password</label>
+          <input id="signup-password" name="password" type="password" autoComplete="new-password" required />
+        </div>
+        <button className="auth-submit" formAction={signup}>Sign up</button>
+      </form>
+    </section>
+  )
+}
 
 function LoginForm() {
   return (
@@ -32,7 +57,7 @@ function MagicLinkForm() {
           <input id="magic-link-email" name="email" type="email" autoComplete="email" required />
         </div>
         <button className="auth-submit" formAction={magicLinkLogin}>
-          Email me a login link
+          Continue with Email
         </button>
       </form>
     </section>
@@ -43,10 +68,7 @@ export default function LoginPage() {
   return (
     <main className="auth-page">
       <div className="auth-shell">
-        <header className="site-header auth-header">
-          <Link className="auth-home-link" href="/">Home</Link>
-          <p>ChompIn</p>
-        </header>
+        <Header visibility='guest' current='/login'/>
         <div className="auth-content">
           <LoginForm />
           <SignUpForm />

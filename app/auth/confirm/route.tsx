@@ -43,7 +43,7 @@ import { type NextRequest, NextResponse } from 'next/server'
   
 
   revalidatePath('/', 'layout')
-  return NextResponse.redirect(new URL('/account', req.url), {
+  return NextResponse.redirect(new URL('/dashboard/account', req.url), {
     status: 302,
   })
 

@@ -1,25 +1,40 @@
-import Link from 'next/link';
+import Header from '@/components/header';
 import { getPublicNotes } from '@/services/note-data';
-import NotesList from './note-list';
+import NotesSection from '@/components/notes-section';
+import type NoteSpecific from '@/types/note-specific';
 
-export default async function NotesPage() {
-  const { data: notes, error } = await getPublicNotes();
+import type { Metadata } from "next";
 
-  if (error) {
-    console.error('Failed to load notes:', error);
-    throw new Error('Failed to load notes.');
+export const metadata: Metadata = {
+  title: "ChompIn | Search Notes"
+};
+
+interface FilterProps {
+  searchParams: Promise<{ [key: string]: string }>;
+};
+
+const DEFAULT_PAGE_SIZE = 10;
+
+export default async function NotesPage({ searchParams }: FilterProps) {
+  const resolvedParams = await searchParams;
+
+  const search_filters: Record<string, string> = {
+    class_title: resolvedParams.class_title ?? '',
+    class_code: resolvedParams.class_code ?? '',
+    semester_term: resolvedParams.semester_term ?? '',
+    semester_year: resolvedParams.semester_year ?? '',
+    professor:  resolvedParams.professor ?? '',
+    unit: resolvedParams.unit ?? ''
   }
-  if (!notes) {
-    throw new Error('Failed to load notes: the query returned no data.');
-  }
+
+  const currentPage = Number(resolvedParams.page) || 1;
+  const pageSize = Number(resolvedParams.pageSize) || DEFAULT_PAGE_SIZE;
+  const { data: notes, count } = await getPublicNotes(search_filters, pageSize, (currentPage - 1) * pageSize);
+  const totalPages = count ? Math.ceil(count/pageSize) : 0;
 
   return (
     <main className="site-page">
-      <header className="site-header">
-        <Link className="site-header-link" href="/">Home</Link>
-        <p>ChompIn</p>
-        <Link className="site-header-link" href="/account">Profile</Link>
-      </header>
+      <Header visibility='auth' current='/notes'/>
       <section className="site-content notes-page-content">
         <div className="account-intro notes-intro">
           <p className="site-eyebrow">Explore and share</p>
@@ -31,7 +46,10 @@ export default async function NotesPage() {
             <p className="site-eyebrow">View public content here</p>
             <h2 id="public-notes-title">Public notes</h2>
           </div>
-          <NotesList notes={notes} />
+          <NotesSection 
+            currentPage={currentPage} 
+            totalPages={totalPages} 
+            notes={notes ? notes as NoteSpecific[] : []}/>
         </section>
       </section>
     </main>

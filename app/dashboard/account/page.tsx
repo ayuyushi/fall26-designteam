@@ -1,7 +1,12 @@
 import AccountForm from './account-form'
 import { createClient } from '@/utils/supabase/server'
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
+
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Account Page"
+};
 
 export default async function Account() {
   const supabase = await createClient()
@@ -13,14 +18,6 @@ export default async function Account() {
 
   return (
     <main className="site-page">
-      <header className="site-header">
-        <Link className="site-header-link" href="/">Home</Link>
-        <p>ChompIn</p>
-        <nav className="site-header-nav" aria-label="Main navigation">
-          <Link className="site-header-link" href="/notes">Search notes</Link>
-          <Link className="site-header-link" href="/library">My collection</Link>
-        </nav>
-      </header>
       <section className="site-content account-content">
         <div className="account-intro">
           <p className="site-eyebrow">Your space</p>

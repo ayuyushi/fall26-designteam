@@ -4,6 +4,36 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 
+function getLoginErrorReason(code: string | undefined) {
+  switch (code) {
+    case 'invalid_credentials':
+      return 'login-invalid-credentials'
+    case 'email_not_confirmed':
+      return 'login-email-not-confirmed'
+    case 'too_many_requests':
+      return 'login-rate-limited'
+    default:
+      return 'login-failed'
+  }
+}
+
+function getSignupErrorReason(code: string | undefined) {
+  switch (code) {
+    case 'signup_disabled':
+      return 'signup-disabled'
+    case 'weak_password':
+      return 'weak-password'
+    case 'user_already_exists':
+      return 'email-already-registered'
+    case 'email_address_invalid':
+      return 'signup-invalid-email'
+    case 'over_email_send_rate_limit':
+      return 'signup-rate-limited'
+    default:
+      return 'signup-failed'
+  }
+}
+
 export async function login(formData: FormData) {
   const supabase = await createClient()
   const email = formData.get('email')
@@ -23,11 +53,12 @@ export async function login(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword(data)
 
   if (error) {
-    redirect('/error')
+    console.error('Login failed:', error)
+    redirect(`/error?reason=${getLoginErrorReason(error.code)}`)
   }
 
   revalidatePath('/', 'layout')
-  redirect('/account')
+  redirect('/dashboard/account')
 }
 
 export async function signup(formData: FormData) {
@@ -56,17 +87,8 @@ export async function signup(formData: FormData) {
   const { error } = await supabase.auth.signUp(data)
 
   if (error) {
-    switch (error.code) {
-      case 'signup_disabled':
-        console.error('Signups are currently disabled on this platform.');
-        break;
-      case 'weak_password':
-        console.error('Weak or invalid password detected. Please input a different one.');
-        break;
-      default:
-        console.error(`Signup failed: ${error.message}`);
-    }
-    redirect('/error')
+    console.error('Signup failed:', error)
+    redirect(`/error?reason=${getSignupErrorReason(error.code)}`)
   }
 
   revalidatePath('/', 'layout')
@@ -82,8 +104,8 @@ export async function magicLinkLogin(formData: FormData) {
   const data = {
     email: email.trim().toLowerCase(),
     options: {
-      shouldCreateUser: false,
-      emailRedirectTo: 'http://localhost:3000/auth/callback'
+      shouldCreateUser: true,
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm`
     }
   }
 
