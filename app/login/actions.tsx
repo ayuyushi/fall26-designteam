@@ -36,11 +36,18 @@ function getSignupErrorReason(code: string | undefined) {
 
 export async function login(formData: FormData) {
   const supabase = await createClient()
-  // type-casting here for convenience
-  // in practice, you should validate your inputs
+  const email = formData.get('email')
+  const password = formData.get('password')
+  if(typeof email !== 'string' || typeof password !== 'string') {
+    redirect('/error?reason=invalid-login-details')
+  }
+
   const data = {
-    email: formData.get('email') as string,
-    password: formData.get('password') as string,
+    email: email.trim().toLowerCase(),
+    password: password,
+  }
+  if(data.email==="" || data.password==="") {
+    redirect('/error?reason=invalid-login-details')
   }
 
   const { error } = await supabase.auth.signInWithPassword(data)
@@ -56,17 +63,27 @@ export async function login(formData: FormData) {
 
 export async function signup(formData: FormData) {
   const supabase = await createClient()
-  const email = (formData.get('email') as string).trim().toLowerCase()
+  const rawEmail = formData.get('email')
+  const password = formData.get('password')
+   if(typeof rawEmail !== 'string' || typeof password !== 'string') {
+    console.error('Invalid signup details provided. Email and password must be strings.');
+    redirect('/error?reason=invalid-signup-details')
+  }
+  const email = rawEmail.trim().toLowerCase()
+  if(email==="" || password==="") {
+    console.error('Invalid signup details provided. Email and password cannot be empty.');
+    redirect('/error?reason=invalid-signup-details')
+  }
   if(!email.endsWith('@ufl.edu')) {
+    console.error('Invalid email provided. Only @ufl.edu addresses are allowed.');
     redirect('/error?reason=invalid-email')
   }
 
-  // type-casting here for convenience: validate inputs!!!
   const data = {
     email: email,
-    password: formData.get('password') as string,
+    password: password
   }
-
+  
   const { error } = await supabase.auth.signUp(data)
 
   if (error) {
@@ -75,5 +92,35 @@ export async function signup(formData: FormData) {
   }
 
   revalidatePath('/', 'layout')
+  redirect('/check-email')
+}
+
+export async function magicLinkLogin(formData: FormData) {
+  const supabase = await createClient()
+  const email = formData.get('email')
+  if (typeof email !== 'string') {
+    redirect('/error?reason=invalid-login-details')
+  }
+  const data = {
+    email: email.trim().toLowerCase(),
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm`
+    }
+  }
+
+  if (data.email === '' || !data.email.endsWith('@ufl.edu')) {
+    redirect('/error?reason=invalid-email')
+  }
+
+  const { error } = await supabase.auth.signInWithOtp(data)
+
+
+  if (error) {
+    console.error(`Magic link login failed: ${error.message}`);
+    redirect('/error')
+    
+  }
+
   redirect('/check-email')
 }

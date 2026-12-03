@@ -1,4 +1,4 @@
-import { login, signup } from './actions'
+import { login, signup, magicLinkLogin } from './actions'
 import Header from '@/components/header'
 
 import type { Metadata } from "next";
@@ -46,6 +46,24 @@ function LoginForm() {
   )
 }
 
+
+function MagicLinkForm() {
+  return (
+    <section className="auth-card">
+      <h2>Continue without a password</h2>
+      <form>
+        <div className="auth-field">
+          <label htmlFor="magic-link-email">UF Email</label>
+          <input id="magic-link-email" name="email" type="email" autoComplete="email" required />
+        </div>
+        <button className="auth-submit" formAction={magicLinkLogin}>
+          Continue with Email
+        </button>
+      </form>
+    </section>
+  )
+}
+
 export default function LoginPage() {
   return (
     <main className="auth-page">
@@ -55,7 +73,11 @@ export default function LoginPage() {
           <LoginForm />
           <SignUpForm />
         </div>
+        <div className="auth-content">
+          <MagicLinkForm />
+        </div>
       </div>
     </main>
   )
 }
+

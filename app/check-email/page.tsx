@@ -9,7 +9,7 @@ export default function CheckEmail() {
         <div className="error-card">
           <p className="site-eyebrow">Account verification</p>
           <h1>Check your UF email</h1>
-          <p>Use the verification link sent to your UF email address to finish creating your account.</p>
+          <p>Use the authentication link sent to your UF email address to securely access your account.</p>
           <Link className="error-home-button" href="/login">Back to login</Link>
         </div>
       </section>
